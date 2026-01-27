@@ -20,7 +20,7 @@ export const UserScriptConfig: Record<string, configValue | configValue[]> = {
   updateURL: userScriptUrl,
   icon,
   copyright: "MIT",
-  "run-at": "document-end",
+  "run-at": "document-start",
   connect: ["raw.githubusercontent.com", "github.com"],
   grant: [
     "GM_registerMenuCommand",

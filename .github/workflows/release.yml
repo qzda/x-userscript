@@ -16,16 +16,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set Node
+      - name: Set node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - name: Set Bun
-        uses: oven-sh/setup-bun@v2
-
-      - run: bun install
-      - run: bun run build
+          node-version: lts/*
 
       - name: Upload dist
         uses: softprops/action-gh-release@v2

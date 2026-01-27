@@ -19,7 +19,7 @@ jobs:
       - name: Set Node
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 22
 
       - name: Set Bun
         uses: oven-sh/setup-bun@v2

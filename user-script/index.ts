@@ -1,6 +1,6 @@
 "use strict";
 import { devLog, log } from "../utils/log";
-
+import { name } from "../package.json";
 log();
 
 const sidebar_testid = "sidebarColumn";
@@ -55,27 +55,48 @@ function initMenu() {
 function applyVisibility() {
   devLog("applyVisibility");
 
+  const cssRules: string[] = [];
+
+  // 处理导航栏元素
   const navs = document.querySelectorAll<HTMLLinkElement>(
     'nav[role="navigation"] > a',
   );
-
   navs.forEach((nav) => {
     const testid = nav.getAttribute("data-testid");
     const label = nav.getAttribute("aria-label");
 
     if (label) {
       const hidden = GM_getValue(testid || label, false);
-      nav.style.display = hidden ? "none" : "inherit";
+      if (hidden) {
+        const selector = testid
+          ? `nav[role="navigation"] > a[data-testid="${testid}"]`
+          : `nav[role="navigation"] > a[aria-label="${label}"]`;
+        cssRules.push(`${selector} { display: none !important; }`);
+      }
     }
   });
 
-  const sidebar = document.querySelector<HTMLDivElement>(
-    `div[data-testid="${sidebar_testid}"]`,
-  );
-  if (sidebar) {
-    const hidden = GM_getValue(sidebar_testid, false);
-    sidebar.style.display = hidden ? "none" : "";
+  // 处理侧边栏
+  const sidebarHidden = GM_getValue(sidebar_testid, false);
+  if (sidebarHidden) {
+    cssRules.push(
+      `div[data-testid="${sidebar_testid}"] { display: none !important; }`,
+    );
   }
+
+  // 获取或创建 style 标签
+  let styleElement = document.querySelector(
+    `style#${name}`,
+  ) as HTMLStyleElement;
+
+  if (!styleElement) {
+    styleElement = document.createElement("style");
+    styleElement.id = name;
+    document.head.appendChild(styleElement);
+  }
+
+  // 更新 CSS 内容
+  styleElement.textContent = cssRules.join("\n");
 }
 
 function main() {

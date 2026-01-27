@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name X/Twitter Clear
-// @description X/Twitter Clear
+// @description X/Twitter Clear userscript.
 // @author qzda
-// @version 0.0.3
+// @version 0.0.4
 // @match https://x.com/*
 // @namespace https://github.com/qzda/x-userscript/
 // @supportURL https://github.com/qzda/x-userscript/issues/new
@@ -10,7 +10,7 @@
 // @updateURL https://raw.githubusercontent.com/qzda/x-userscript/main/dist/x-userscript.user.js
 // @icon https://raw.githubusercontent.com/qzda/x-userscript/main/image/logo.svg
 // @copyright MIT
-// @run-at document-end
+// @run-at document-start
 // @connect raw.githubusercontent.com
 // @connect github.com
 // @grant GM_registerMenuCommand
@@ -79,7 +79,7 @@ var dist_default = Obj;
 
 // package.json
 var name = "x-userscript";
-var version = "0.0.3";
+var version = "0.0.4";
 
 // utils/dev.ts
 var isDev = false;
@@ -94,63 +94,86 @@ function devLog(...arg) {
   }
 }
 
-// user-script/nav.ts
-function applyVisibility() {
-  devLog("applyVisibility");
-  const navs = document.querySelectorAll('nav[role="navigation"] > a');
-  devLog("navs", navs);
-  navs.forEach((nav) => {
-    const href = nav.getAttribute("href");
-    const label = nav.getAttribute("aria-label");
-    if (href && label) {
-      const hidden = GM_getValue(label, false);
-      nav.style.display = hidden ? "none" : "inherit";
-    }
-  });
-}
-
-// user-script/menu.ts
+// user-script/index.ts
+log();
+var sidebar_testid = "sidebarColumn";
 var menuIds = [];
 function initMenu() {
   devLog("initMenu");
-  while (menuIds.length) {
-    const id = menuIds.pop();
-    if (id) {
-      GM_unregisterMenuCommand(id);
-    }
+  function updateMenu(name2, label) {
+    const hidden = GM_getValue(name2, false);
+    const id = GM_registerMenuCommand(`${hidden ? "❌" : "✅"} ${label}`, () => {
+      GM_setValue(name2, !hidden);
+      initMenu();
+      applyVisibility();
+    }, { autoClose: false });
+    menuIds.push(id);
   }
+  menuIds.forEach((id) => {
+    GM_unregisterMenuCommand(id);
+  });
+  menuIds = [];
   const navs = document.querySelectorAll('nav[role="navigation"] > a');
-  devLog("navs", navs);
   navs.forEach((nav) => {
-    const href = nav.getAttribute("href");
+    const testid = nav.getAttribute("data-testid");
     const label = nav.getAttribute("aria-label");
-    if (href && label) {
-      const hidden = GM_getValue(label, false);
-      const id = GM_registerMenuCommand(`${hidden ? "✅" : "❌"} ${label}`, () => {
-        GM_setValue(label, !hidden);
-        initMenu();
-        applyVisibility();
-      }, { autoClose: false });
-      menuIds.push(id);
+    if (label) {
+      updateMenu(testid || label, label);
     }
   });
-}
-
-// user-script/index.ts
-log();
-var navInterval = setInterval(() => {
-  if (document.querySelector("nav")) {
-    initMenu();
-    clearInterval(navInterval);
-    applyVisibility();
+  const sidebar = document.querySelector(`div[data-testid="${sidebar_testid}"]`);
+  if (sidebar) {
+    updateMenu(sidebar_testid, "Sidebar");
   }
-}, 200);
-window.addEventListener("click", () => {
-  const navInterval2 = setInterval(() => {
+}
+function applyVisibility() {
+  devLog("applyVisibility");
+  const cssRules = [];
+  const navs = document.querySelectorAll('nav[role="navigation"] > a');
+  navs.forEach((nav) => {
+    const testid = nav.getAttribute("data-testid");
+    const label = nav.getAttribute("aria-label");
+    if (label) {
+      const hidden = GM_getValue(testid || label, false);
+      if (hidden) {
+        const selector = testid ? `nav[role="navigation"] > a[data-testid="${testid}"]` : `nav[role="navigation"] > a[aria-label="${label}"]`;
+        cssRules.push(`${selector} { display: none !important; }`);
+      }
+    }
+  });
+  const sidebarHidden = GM_getValue(sidebar_testid, false);
+  if (sidebarHidden) {
+    cssRules.push(`div[data-testid="${sidebar_testid}"] { display: none !important; }`);
+  }
+  let styleElement = document.querySelector(`style#${name}`);
+  if (!styleElement) {
+    styleElement = document.createElement("style");
+    styleElement.id = name;
+    document.head.appendChild(styleElement);
+  }
+  styleElement.textContent = cssRules.join(`
+`);
+}
+function main() {
+  const mainInterval = setInterval(() => {
     if (document.querySelector("nav")) {
+      clearInterval(mainInterval);
       initMenu();
-      clearInterval(navInterval2);
       applyVisibility();
     }
   }, 200);
+}
+var _pushState = history.pushState;
+var _replaceState = history.replaceState;
+history.pushState = function(...args) {
+  _pushState.apply(this, args);
+  main();
+};
+history.replaceState = function(...args) {
+  _replaceState.apply(this, args);
+  main();
+};
+window.addEventListener("popstate", () => {
+  main();
 });
+main();

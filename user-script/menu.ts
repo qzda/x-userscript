@@ -1,9 +1,11 @@
 import { devLog } from "../utils/log";
-import { applyVisibility, navItems } from "./nav";
+import { applyVisibility } from "./nav";
 
 export const menuIds: number[] = [];
 
 export function initMenu() {
+  devLog("initMenu");
+
   // 先清空旧菜单
   while (menuIds.length) {
     const id = menuIds.pop();
@@ -12,20 +14,27 @@ export function initMenu() {
     }
   }
 
-  navItems.forEach((nav) => {
-    const hidden = GM_getValue(nav.key, nav.defaultValue || false);
-    const id = GM_registerMenuCommand(
-      `${hidden ? "✅" : "❌"} Hidden ${nav.key}`,
-      () => {
-        GM_setValue(nav.key, !hidden);
-        initMenu(); // 重新刷新菜单
+  const navs = document.querySelectorAll<HTMLLinkElement>(
+    'nav[role="navigation"] > a',
+  );
+  devLog("navs", navs);
 
-        applyVisibility();
-      },
-      { autoClose: false }
-    );
-    menuIds.push(id);
+  navs.forEach((nav) => {
+    const href = nav.getAttribute("href");
+    const label = nav.getAttribute("aria-label");
+    if (href && label) {
+      const hidden = GM_getValue(label, false);
+      const id = GM_registerMenuCommand(
+        `${hidden ? "✅" : "❌"} ${label}`,
+        () => {
+          GM_setValue(label, !hidden);
+          initMenu(); // 重新刷新菜单
+
+          applyVisibility();
+        },
+        { autoClose: false },
+      );
+      menuIds.push(id);
+    }
   });
-
-  devLog("initMenu");
 }

@@ -4,10 +4,11 @@ import { initMenu } from "./menu";
 import { applyVisibility } from "./nav";
 
 log();
-initMenu();
 
 const navInterval = setInterval(() => {
   if (document.querySelector("nav")) {
+    initMenu();
+
     clearInterval(navInterval);
     applyVisibility();
   }
@@ -16,6 +17,8 @@ const navInterval = setInterval(() => {
 window.addEventListener("click", () => {
   const navInterval = setInterval(() => {
     if (document.querySelector("nav")) {
+      initMenu();
+
       clearInterval(navInterval);
       applyVisibility();
     }

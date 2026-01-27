@@ -1,6 +1,6 @@
 // ==UserScript==
-// @name X Userscript
-// @description X/Twitter Userscript
+// @name X/Twitter Clear
+// @description X/Twitter Clear
 // @author qzda
 // @version 0.0.2
 // @match https://x.com/*
@@ -82,7 +82,7 @@ var name = "x-userscript";
 var version = "0.0.2";
 
 // utils/dev.ts
-var isDev = false;
+var isDev = true;
 
 // utils/log.ts
 function log(...arg) {
@@ -95,33 +95,16 @@ function devLog(...arg) {
 }
 
 // user-script/nav.ts
-var navItems = [
-  { key: "Grok", selector: "nav a[href='/i/grok']", defaultValue: true },
-  { key: "Messages", selector: "nav a[href='/messages']", defaultValue: true },
-  {
-    key: "Communities",
-    selector: "nav a[href$='/communities']",
-    defaultValue: true
-  },
-  { key: "List", selector: "nav a[href$='/lists']" },
-  {
-    key: "Bookmarks",
-    selector: "nav a[href='/i/bookmarks']"
-  },
-  { key: "Premium", selector: "nav a[href^='/i/premium']", defaultValue: true },
-  {
-    key: "Organization",
-    selector: "nav a[href^='/i/verified-orgs-signup']",
-    defaultValue: true
-  }
-];
 function applyVisibility() {
   devLog("applyVisibility");
-  navItems.forEach((nav) => {
-    const hidden = GM_getValue(nav.key, nav.defaultValue || false);
-    const navEle = document.querySelector(nav.selector);
-    if (navEle) {
-      navEle.style.display = hidden ? "none" : "inherit";
+  const navs = document.querySelectorAll('nav[role="navigation"] > a');
+  devLog("navs", navs);
+  navs.forEach((nav) => {
+    const href = nav.getAttribute("href");
+    const label = nav.getAttribute("aria-label");
+    if (href && label) {
+      const hidden = GM_getValue(label, false);
+      nav.style.display = hidden ? "none" : "inherit";
     }
   });
 }
@@ -129,29 +112,35 @@ function applyVisibility() {
 // user-script/menu.ts
 var menuIds = [];
 function initMenu() {
+  devLog("initMenu");
   while (menuIds.length) {
     const id = menuIds.pop();
     if (id) {
       GM_unregisterMenuCommand(id);
     }
   }
-  navItems.forEach((nav) => {
-    const hidden = GM_getValue(nav.key, nav.defaultValue || false);
-    const id = GM_registerMenuCommand(`${hidden ? "✅" : "❌"} Hidden ${nav.key}`, () => {
-      GM_setValue(nav.key, !hidden);
-      initMenu();
-      applyVisibility();
-    }, { autoClose: false });
-    menuIds.push(id);
+  const navs = document.querySelectorAll('nav[role="navigation"] > a');
+  devLog("navs", navs);
+  navs.forEach((nav) => {
+    const href = nav.getAttribute("href");
+    const label = nav.getAttribute("aria-label");
+    if (href && label) {
+      const hidden = GM_getValue(label, false);
+      const id = GM_registerMenuCommand(`${hidden ? "✅" : "❌"} ${label}`, () => {
+        GM_setValue(label, !hidden);
+        initMenu();
+        applyVisibility();
+      }, { autoClose: false });
+      menuIds.push(id);
+    }
   });
-  devLog("initMenu");
 }
 
 // user-script/index.ts
 log();
-initMenu();
 var navInterval = setInterval(() => {
   if (document.querySelector("nav")) {
+    initMenu();
     clearInterval(navInterval);
     applyVisibility();
   }
@@ -159,6 +148,7 @@ var navInterval = setInterval(() => {
 window.addEventListener("click", () => {
   const navInterval2 = setInterval(() => {
     if (document.querySelector("nav")) {
+      initMenu();
       clearInterval(navInterval2);
       applyVisibility();
     }

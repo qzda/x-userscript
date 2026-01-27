@@ -1,4 +1,4 @@
-import { description, version } from "./package.json";
+import { displayName, description, version } from "./package.json";
 
 const icon =
   "https://raw.githubusercontent.com/qzda/x-userscript/main/image/logo.svg";
@@ -9,7 +9,7 @@ const userScriptUrl =
 type configValue = string | number;
 
 export const UserScriptConfig: Record<string, configValue | configValue[]> = {
-  name: "X Userscript",
+  name: displayName,
   description,
   author: "qzda",
   version,

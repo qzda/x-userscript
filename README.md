@@ -1,4 +1,4 @@
-# X/Twitter Userscript
+# X/Twitter Clear
 
 ## Install
 
@@ -12,8 +12,6 @@ Requires the browser to have the [Tampermonkey](https://www.tampermonkey.net/ind
 - Support hidden Nav items (Support Mobile)
 
 ![](./image/demo1.png)
-
-
 
 ## Dev
 

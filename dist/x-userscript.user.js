@@ -2,7 +2,7 @@
 // @name X/Twitter Clear
 // @description X/Twitter Clear
 // @author qzda
-// @version 0.0.2
+// @version 0.0.3
 // @match https://x.com/*
 // @namespace https://github.com/qzda/x-userscript/
 // @supportURL https://github.com/qzda/x-userscript/issues/new
@@ -79,10 +79,10 @@ var dist_default = Obj;
 
 // package.json
 var name = "x-userscript";
-var version = "0.0.2";
+var version = "0.0.3";
 
 // utils/dev.ts
-var isDev = true;
+var isDev = false;
 
 // utils/log.ts
 function log(...arg) {

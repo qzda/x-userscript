@@ -2,7 +2,7 @@
   "name": "x-userscript",
   "displayName": "X/Twitter Clear",
   "description": "X/Twitter Clear userscript.",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "type": "module",
   "license": "MIT",
   "scripts": {

@@ -5,3 +5,4 @@ yarn.lock
 
 out
 node_modules
+.playwright-mcp

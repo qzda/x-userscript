@@ -4,7 +4,7 @@ const icon =
   "https://raw.githubusercontent.com/qzda/x-userscript/main/image/logo.svg";
 
 const userScriptUrl =
-  "https://raw.githubusercontent.com/qzda/x-userscript/main/dist/x-userscript.user.js";
+  "https://github.com/qzda/x-userscript/releases/latest/download/x-userscript.user.js";
 
 type configValue = string | number;
 

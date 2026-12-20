@@ -7,7 +7,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=dev bun run ./build.ts",
-    "build": "bun run ./build.ts"
+    "build": "bun run ./build.ts",
+    "release": "bun run ./scripts/release.ts",
+    "release:dry": "bun run ./scripts/release.ts --dry-run"
   },
   "keywords": [
     "tampermonkey",

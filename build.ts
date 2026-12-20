@@ -26,24 +26,34 @@ function runScript(func: () => any) {
   return new Promise(async (resolve, reject) => {
     const P = "⌛⏳";
     let spinner = P[0];
-    const intervalId = setInterval(() => {
+    const canSpin = Boolean(
+      process.stdout.isTTY &&
+        typeof process.stdout.clearLine === "function" &&
+        typeof process.stdout.cursorTo === "function",
+    );
+    const clearSpinner = () => {
+      if (!canSpin) return;
       process.stdout.clearLine(0);
       process.stdout.cursorTo(0);
-      spinner = P[P.indexOf(spinner) + 1] || P[0];
-      process.stdout.write(`${spinner}  Building popup and content scripts...`);
-    }, 250);
+    };
+    const intervalId = canSpin
+      ? setInterval(() => {
+          clearSpinner();
+          spinner = P[P.indexOf(spinner) + 1] || P[0];
+          process.stdout.write(`${spinner}  Building userscript...`);
+        }, 250)
+      : undefined;
 
     try {
       await func();
-      clearInterval(intervalId);
+      if (intervalId) clearInterval(intervalId);
       resolve(null);
     } catch (error) {
-      clearInterval(intervalId);
+      if (intervalId) clearInterval(intervalId);
       console.error(error);
       reject(error);
     } finally {
-      process.stdout.clearLine(0);
-      process.stdout.cursorTo(0);
+      clearSpinner();
     }
   });
 }

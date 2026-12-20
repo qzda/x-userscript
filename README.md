@@ -11,7 +11,7 @@
 
 Requires the browser to have the [Tampermonkey](https://www.tampermonkey.net/index.php) plugin installed.
 
-- [Github](https://raw.githubusercontent.com/qzda/x-userscript/main/dist/x-userscript.user.js)
+- [Github](https://github.com/qzda/x-userscript/releases/latest/download/x-userscript.user.js)
 - [Greasy Fork](https://greasyfork.org/zh-CN/scripts/552483-x-userscript)
 
 ## Dev

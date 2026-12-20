@@ -1,8 +1,8 @@
 package-lock.json
 bun.lockb
-bun.lock
 yarn.lock
 
 out
 node_modules
+dist
 .playwright-mcp
